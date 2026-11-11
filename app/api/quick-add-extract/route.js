@@ -12,20 +12,44 @@ function checkPassword(request) {
   return provided && provided === process.env.QUICK_ADD_PASSWORD;
 }
 
-// Strips out script/style tags and excess whitespace, then trims to a
-// reasonable length - keeps the AI's job focused and keeps costs low.
+// Turns the loaded page into a short, focused block of text for the AI.
+// Old version kept the first 15,000 characters of raw code, which on sites like
+// Wix is almost all menus and styling - the event details came later and got cut off.
+// Now we (1) save useful "hidden" info like the page title, social-share tags and
+// structured event data, then (2) strip ALL tags so only readable words remain.
 function cleanHtmlForExtraction(html) {
-  return html
+  const pieces = [];
+
+  const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  if (title) pieces.push('PAGE TITLE: ' + title[1]);
+
+  const metaTags = html.match(/<meta[^>]+(?:og:|twitter:|name="description")[^>]*>/gi) || [];
+  if (metaTags.length) pieces.push('META TAGS: ' + metaTags.join(' ').slice(0, 2000));
+
+  const jsonLd = html.match(/<script[^>]+application\/ld\+json[^>]*>[\s\S]*?<\/script>/gi) || [];
+  if (jsonLd.length) {
+    pieces.push('STRUCTURED DATA: ' + jsonLd.map((j) => j.replace(/<[^>]+>/g, '')).join(' ').slice(0, 4000));
+  }
+
+  const visibleText = html
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<noscript[\s\S]*?<\/noscript>/gi, ' ')
+    .replace(/<svg[\s\S]*?<\/svg>/gi, ' ')
     .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<a\s[^>]*href="([^"]*)"[^>]*>/gi, ' [link: $1] ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
     .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 15000);
+    .trim();
+  pieces.push('VISIBLE PAGE TEXT: ' + visibleText.slice(0, 20000));
+
+  return pieces.join('\n\n');
 }
 
-const EXTRACTION_PROMPT = `You are helping extract concert/event information from a webpage's HTML.
-Read the HTML below and return ONLY a JSON object (no markdown code fences, no extra text) with these exact keys:
+const EXTRACTION_PROMPT = `You are helping extract concert/event information from a webpage.
+Read the page content below and return ONLY a JSON object (no markdown code fences, no extra text) with these exact keys:
 
 {
   "title": "the event/concert name",
@@ -40,7 +64,7 @@ Read the HTML below and return ONLY a JSON object (no markdown code fences, no e
 
 If you genuinely cannot find a piece of information, use null for that field rather than guessing.
 
-HTML content:
+Page content:
 `;
 
 export async function POST(request) {
@@ -55,14 +79,16 @@ export async function POST(request) {
     }
 
     const pageRes = await fetch(
-      `https://app.scrapingbee.com/api/v1/?api_key=${process.env.SCRAPINGBEE_API_KEY}&url=${encodeURIComponent(url)}&render_js=true`
+      `https://app.scrapingbee.com/api/v1/?api_key=${process.env.SCRAPINGBEE_API_KEY}&url=${encodeURIComponent(url)}&render_js=true&wait=3000&block_resources=false`
     );
     if (!pageRes.ok) {
       const errText = await pageRes.text();
       return Response.json({ error: `Could not load that page (${pageRes.status}): ${errText.slice(0, 200)}` }, { status: 400 });
     }
     const html = await pageRes.text();
+    console.log('quick-add: page length', html.length, 'url', url);
     const cleanedHtml = cleanHtmlForExtraction(html);
+    console.log('quick-add: cleaned text sample', cleanedHtml.slice(0, 500));
 
     const aiRes = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
@@ -74,7 +100,7 @@ export async function POST(request) {
       body: JSON.stringify({
         model: 'claude-haiku-4-5-20251001',
         max_tokens: 1000,
-        messages: [{ role: 'user', content: EXTRACTION_PROMPT + cleanedHtml }],
+        messages: [{ role: 'user', content: `Today's date is ${new Date().toISOString().slice(0, 10)}. If the page gives a date without a year, assume the next upcoming occurrence.\n\n` + EXTRACTION_PROMPT + cleanedHtml }],
       }),
     });
 
