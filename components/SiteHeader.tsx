@@ -22,7 +22,7 @@ export function SiteHeader() {
                 <div className="absolute left-0 top-full z-50 mt-3 w-64 overflow-hidden rounded-xl border-2 border-ink bg-paper shadow-lg">
                   <a href="/jam" className="block px-5 py-3 text-ink hover:bg-yellow transition-colors">Classical 615 Jam</a>
                   <a href="/bingo" className="block px-5 py-3 text-ink hover:bg-yellow transition-colors">Bingo Contest</a>
-                  <a href="https://classicallycurious.substack.com/" target="_blank" rel="noreferrer" className="block px-5 py-3 text-ink hover:bg-yellow transition-colors">Classically Curious</a>
+                  <a href="https://classicallycurious.substack.com/" target="_blank" rel="noreferrer" className="block px-5 py-3 text-ink hover:bg-yellow transition-colors">Substack</a>
                 </div>
               </details>
               <a href="https://airtable.com/appFeVe6brZ3ko9Ww/shr1yAX4CGBt7jAoR" target="_blank" rel="noreferrer" className="hover:text-yellow transition-colors">Submit an Event</a>
