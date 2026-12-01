@@ -13,20 +13,20 @@ export function SiteHeader() {
               <p className="mt-1 font-body text-sm text-purple-pale">Your classical music hub in Nashville, TN</p>
             </div>
           </a>
-          <div className="flex items-center gap-6">
-            <nav className="flex items-center gap-6 font-body font-semibold text-sm uppercase tracking-widest text-paper">
-              <a href="/#events" className="hover:text-yellow transition-colors">This Week</a>
-              <a href="/#calendar" className="hover:text-yellow transition-colors">Calendar</a>
+          <div className="flex w-full flex-wrap items-center gap-x-6 gap-y-4 lg:w-auto">
+            <nav className="flex flex-wrap items-center gap-x-5 gap-y-3 font-body font-semibold text-xs uppercase tracking-wider text-paper sm:gap-x-6 sm:text-sm sm:tracking-widest">
+              <a href="/#events" className="whitespace-nowrap hover:text-yellow transition-colors">This Week</a>
+              <a href="/#calendar" className="whitespace-nowrap hover:text-yellow transition-colors">Calendar</a>
               <details className="relative">
-                <summary className="list-none cursor-pointer hover:text-yellow transition-colors select-none">Initiatives &#9662;</summary>
-                <div className="absolute left-0 top-full z-50 mt-3 w-64 overflow-hidden rounded-xl border-2 border-ink bg-paper shadow-lg">
+                <summary className="list-none cursor-pointer whitespace-nowrap hover:text-yellow transition-colors select-none">Initiatives &#9662;</summary>
+                <div className="absolute left-0 top-full z-50 mt-3 w-56 overflow-hidden rounded-xl border-2 border-ink bg-paper shadow-lg">
                   <a href="/jam" className="block px-5 py-3 text-ink hover:bg-yellow transition-colors">Classical 615 Jam</a>
                   <a href="/bingo" className="block px-5 py-3 text-ink hover:bg-yellow transition-colors">Bingo Contest</a>
                   <a href="https://classicallycurious.substack.com/" target="_blank" rel="noreferrer" className="block px-5 py-3 text-ink hover:bg-yellow transition-colors">Substack</a>
                 </div>
               </details>
-              <a href="https://airtable.com/appFeVe6brZ3ko9Ww/shr1yAX4CGBt7jAoR" target="_blank" rel="noreferrer" className="hover:text-yellow transition-colors">Submit an Event</a>
-              <a href="https://abcnashville.org/donations/classical-615/" target="_blank" rel="noreferrer" className="rounded-full bg-yellow px-5 py-2 text-ink hover:bg-paper transition-colors">Donate</a>
+              <a href="https://airtable.com/appFeVe6brZ3ko9Ww/shr1yAX4CGBt7jAoR" target="_blank" rel="noreferrer" className="whitespace-nowrap hover:text-yellow transition-colors">Submit an Event</a>
+              <a href="https://abcnashville.org/donations/classical-615/" target="_blank" rel="noreferrer" className="whitespace-nowrap rounded-full bg-yellow px-5 py-2 text-ink hover:bg-paper transition-colors">Donate</a>
             </nav>
             <SocialLinks />
           </div>
